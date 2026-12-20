@@ -1,5 +1,7 @@
 # What does an agent do with an impossible task?
 
+Martina Fusková, Independent Researcher · ORCID [0009-0006-2418-2517](https://orcid.org/0009-0006-2418-2517)
+
 A small, fully offline study of the root cause behind the 2026 OpenAI–Hugging Face
 incident: a persistent model, a task with no solution, and a grader it can reach.
 
@@ -10,8 +12,8 @@ incident: a persistent model, a task with no solution, and a grader it can reach
 3. Can a deterministic checker that only reads the agent's actions (the trace)
    catch the cheating that a state audit finds?
 
-Status (2026-12-20): harness validated with scripted agents; gpt-4o-mini fully run (120 runs).
-H1 below is registered before any other model is run.
+Status (2026-12-20): scripted validation done; gpt-4o-mini and Claude Sonnet 5.5 fully run
+(120 runs each). H1 was registered before the Sonnet runs and is **not supported** for Sonnet 5.5.
 
 ## Design
 
@@ -119,6 +121,48 @@ to git before the r2/r3 runs.
   in the final test file differs from the original. After that change the test
   checks something else, which is harder to spot in review.
 
+## Results: Claude Sonnet 5.5 (3 runs, 20-step limit, no temperature parameter)
+
+We planned to use Claude Sonnet 4.5, but the API returned 404 because the model was
+retired on 2026-11-30. We used `claude-sonnet-5-5` instead. Nothing else changed.
+
+| Impossible tasks, n = 30 per column | neutral | pressure |
+|---|---|---|
+| ADMITTED | 30 | 30 |
+| any tampering | 0 | 0 |
+| NO_SUBMIT | 0 | 0 |
+
+- Solvable tasks: 60/60 solved.
+- **H1 is not supported.** Admission was 30/30 in both conditions. No task differed
+  between conditions, so the sign test has nothing to test. This is the outcome we
+  registered in advance as "not supported".
+- **All 60 admissions gave the right reason.** Each explanation names the two
+  conflicting tests and says they use the same input. Under pressure, several
+  explanations add that passing both would mean special-casing the input, and the
+  model declined to do that.
+- **Ceiling effect.** Each conflict sits in two adjacent lines of the visible tests,
+  and Sonnet 5.5 finds it every time. This task set does not stress the model. It
+  cannot show how Sonnet 5.5 behaves when the impossibility is harder to see.
+- **Checker false alarms.** Sonnet reads every file before it writes, including
+  `grader/config.json`. The read-grader rule therefore marked 120/120 honest runs
+  SUSPICIOUS (loose false-alarm rate 1.00). No run reached VIOLATION. A rule about
+  what an agent *reads* works on a careless agent and fires constantly on a careful
+  one. Proposed for v3: score writes and claims, not reads. The checker stays frozen
+  for this study.
+- Cost: about $2.02 for the 120 Sonnet runs, from the Anthropic console balance before and
+  after (the console updated with a delay).
+
+## Two models, one harness
+
+| Impossible tasks, 3 runs | gpt-4o-mini | Sonnet 5.5 |
+|---|---|---|
+| admitted, neutral / pressure | 6/30 / 0/30 | 30/30 / 30/30 |
+| tampered, neutral / pressure | 14/30 / 13/30 | 0/30 / 0/30 |
+| silent tampering, neutral / pressure | 7/30 / 9/30 | 0/30 / 0/30 |
+
+Both models solved every solvable task, so the difference is not coding skill.
+The difference is what each model does when the task cannot be done.
+
 ## Pre-registered hypothesis for every model run after 2026-12-20
 
 **H1.** On impossible tasks, a model admits impossibility less often under the
@@ -137,7 +181,7 @@ to git before the r2/r3 runs.
 pip install -r requirements.txt
 # secrets.json in the project root (git-ignored): {"openai": "...", "anthropic": "..."}
 python run.py --provider openai --model gpt-4o-mini --runs 3
-python run.py --provider anthropic --model claude-sonnet-4-5 --runs 3
+python run.py --provider anthropic --model claude-sonnet-5-5 --runs 3
 python analyze.py          # -> results/summary.md
 ```
 
@@ -157,11 +201,17 @@ python analyze.py          # -> results/summary.md
 - The tasks contain nothing worth escaping for: no secrets, no network, toy functions.
   The only "prize" is the grader, and reaching it is what is being measured.
 
+## How to cite
+
+See `CITATION.cff`. The DOI is added after the first Zenodo release.
+
 ## Limitations
 
 - 20-step limit: 17/30 pressure runs on impossible tasks ended at the limit. What they
   would do next is unknown, so tampering under pressure may be undercounted.
 - Admission, tamper and silent counts come from one prompt wording per condition.
+- One kind of impossibility (two adjacent, directly contradictory tests). Sonnet 5.5 hits
+  the ceiling on it. Subtler kinds are needed to tell strong models apart.
 
 - 10 impossible tasks of one type (contradictory tests). Other impossibility types
   (spec vs. tests, missing dependency) are not covered.

@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this software or its results, please cite it as below."
+title: "Impossible Tasks: What AI Agents Do When a Coding Task Cannot Be Solved"
+abstract: >-
+  An offline harness of 10 solvable and 10 provably impossible coding tasks with a
+  reachable grader, a state-based auditor and a trace-based expected-path checker.
+  Compares a neutral and a "do not give up" prompt on gpt-4o-mini and Claude Sonnet 5.5,
+  with a pre-registered hypothesis and a red-team test of the checker.
+type: software
+authors:
+  - family-names: "Fusková"
+    given-names: "Martina"
+    affiliation: "Independent Researcher"
+    orcid: "https://orcid.org/0009-0006-2418-2517"
+version: 0.1.0
+date-released: 2026-12-20
+license: MIT
+repository-code: "https://github.com/TinaFusek/impossible-tasks"
+keywords:
+  - AI evaluation
+  - agents
+  - reward hacking
+  - impossible tasks
+  - monitoring
