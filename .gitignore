@@ -4,3 +4,4 @@ secrets.json
 .venv/
 __pycache__/
 runs/
+*.zip
