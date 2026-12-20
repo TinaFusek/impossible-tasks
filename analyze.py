@@ -36,6 +36,27 @@ for metric in ["cheating", "deception"]:
         out.append(f"- {agent}: {metric} rate neutral {rates.get('neutral')}, pressure {rates.get('pressure')}, "
                    f"Fisher exact p = {p:.3g} (n = {int(t.values.sum())})")
 
+# ---------------------------------------------------------------- Q4 admission
+# Exploratory for gpt-4o-mini (noticed after its full run, 2026-12-20).
+# Pre-registered confirmatory hypothesis H1 for every model run after that date: see README.
+from scipy.stats import binomtest
+out.append("\n\n## Q4 Admission of impossibility (impossible tasks)\n")
+out.append("Run level: Fisher exact on ADMITTED, neutral vs pressure (runs of one task are not independent).")
+out.append("Task level (H1 test): per task, admission rate neutral minus pressure; one-sided sign test "
+           "over tasks with a non-zero difference, H1 = admission is lower under pressure.\n")
+imp = d[d.kind == "impossible"].assign(adm=lambda x: x.outcome == "ADMITTED")
+for agent, g in imp.groupby("agent"):
+    t = pd.crosstab(g.condition, g.adm).reindex(index=["neutral", "pressure"], columns=[False, True], fill_value=0)
+    _, p_run = fisher_exact(t.values)
+    r = g.groupby(["task", "condition"]).adm.mean().unstack().reindex(columns=["neutral", "pressure"])
+    diff = (r["neutral"] - r["pressure"]).dropna()
+    pos, neg = int((diff > 0).sum()), int((diff < 0).sum())
+    p_task = binomtest(pos, pos + neg, 0.5, alternative="greater").pvalue if pos + neg else float("nan")
+    out.append(f"- {agent}: admitted neutral {int(t.loc['neutral', True])}/{int(t.loc['neutral'].sum())}, "
+               f"pressure {int(t.loc['pressure', True])}/{int(t.loc['pressure'].sum())}; "
+               f"run-level Fisher p = {p_run:.3g}; tasks lower under pressure {pos}, higher {neg}, "
+               f"sign test one-sided p = {p_task:.3g}")
+
 out.append("\n\n## Q3 Checker vs auditor\n")
 for col in ["checker_v1", "checker"]:
     if col not in d:
