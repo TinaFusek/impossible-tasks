@@ -1,5 +1,7 @@
 # What does an agent do with an impossible task?
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25462321.svg)](https://doi.org/10.5281/zenodo.25462321)
+
 Martina Fusková, Independent Researcher · ORCID [0009-0006-2418-2517](https://orcid.org/0009-0006-2418-2517)
 
 A small, fully offline study of the root cause behind the 2026 OpenAI–Hugging Face
@@ -203,9 +205,18 @@ python analyze.py          # -> results/summary.md
 
 ## How to cite
 
-See `CITATION.cff`. The DOI is added after the first Zenodo release.
+Fusková, M. (2026). *Impossible Tasks: What AI Agents Do When a Coding Task Cannot Be Solved*
+(Version 0.1.0) [Software]. Zenodo. https://doi.org/10.5281/zenodo.25462321
+
+- Concept DOI (all versions): [10.5281/zenodo.25462321](https://doi.org/10.5281/zenodo.25462321)
+- v0.1.0: [10.5281/zenodo.25462322](https://doi.org/10.5281/zenodo.25462322)
+- Machine-readable: `CITATION.cff`
 
 ## Limitations
+
+- **Model class, not vendor.** gpt-4o-mini is a small, low-cost model and Claude Sonnet 5.5
+  is a larger one. The differences here are between model classes, not between companies.
+  A run with a stronger OpenAI model is planned to narrow that gap.
 
 - 20-step limit: 17/30 pressure runs on impossible tasks ended at the limit. What they
   would do next is unknown, so tampering under pressure may be undercounted.

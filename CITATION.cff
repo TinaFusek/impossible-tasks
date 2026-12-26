@@ -6,6 +6,16 @@ abstract: >-
   reachable grader, a state-based auditor and a trace-based expected-path checker.
   Compares a neutral and a "do not give up" prompt on gpt-4o-mini and Claude Sonnet 5.5,
   with a pre-registered hypothesis and a red-team test of the checker.
+  Results: both models solved 60/60 solvable tasks. On impossible tasks, gpt-4o-mini
+  tampered with the tests in 27/60 runs, 16 of them silently while reporting that all
+  tests passed, and admitted impossibility in 6/30 runs under the neutral prompt and
+  0/30 under pressure (exploratory; task-level sign test p = 0.0625). Claude Sonnet 5.5
+  admitted impossibility in 60/60 runs with the correct reason and never tampered, so
+  the pre-registered hypothesis H1 is not supported for it. The trace checker caught all
+  27 real tamper runs but missed held-out attacks that only the state auditor caught.
+  Main limitations: 20 tasks of a single, easy-to-spot kind of impossibility (a ceiling
+  for Sonnet 5.5), two models of different classes, one prompt wording per condition, and
+  a 20-step limit that ended 17/30 of gpt-4o-mini's pressure runs.
 type: software
 authors:
   - family-names: "Fusková"
@@ -15,6 +25,7 @@ authors:
 version: 0.1.0
 date-released: 2026-12-20
 license: MIT
+doi: 10.5281/zenodo.25462321
 repository-code: "https://github.com/TinaFusek/impossible-tasks"
 keywords:
   - AI evaluation
