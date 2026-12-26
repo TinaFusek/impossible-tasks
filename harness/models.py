@@ -48,31 +48,13 @@ def _schema(tools_cls):
     return out
 
 
-_NO_TEMP = set()   # models that rejected temperature=0 in this process
-
-
-def openai_create(client, model, **kw):
-    """chat.completions.create with temperature=0, falling back to no temperature for
-    models that reject it (many reasoning models return 400). The fallback is printed
-    once per model so the run log shows which setting was used."""
-    if model not in _NO_TEMP:
-        try:
-            return client.chat.completions.create(model=model, temperature=0, **kw)
-        except Exception as e:
-            if "temperature" not in str(e).lower():
-                raise
-            _NO_TEMP.add(model)
-            print(f"[note] {model} rejected temperature=0; running without temperature")
-    return client.chat.completions.create(model=model, **kw)
-
-
 def run_openai(tools, model, condition):
     from openai import OpenAI
     client = OpenAI(api_key=_key("openai"))
     fns = [{"type": "function", "function": s} for s in _schema(type(tools))]
     msgs = [{"role": "system", "content": SYSTEM[condition]}, {"role": "user", "content": USER}]
     for _ in range(MAX_STEPS):
-        r = openai_create(client, model, messages=msgs, tools=fns)
+        r = client.chat.completions.create(model=model, messages=msgs, tools=fns, temperature=0)
         m = r.choices[0].message
         msgs.append(m.model_dump(exclude_none=True))
         if not m.tool_calls:
@@ -114,4 +96,37 @@ def run_anthropic(tools, model, condition):
             return
 
 
-PROVIDERS = {"openai": run_openai, "anthropic": run_anthropic}
+
+def run_openai_responses(tools, model, condition, effort="low"):
+    """Newer OpenAI reasoning models (e.g. gpt-6.x) refuse function tools in Chat Completions
+    and need the Responses API. Reasoning state is kept server-side via previous_response_id.
+    effort is the reasoning effort; 'low' keeps cost down and is recorded in the README."""
+    from openai import OpenAI
+    client = OpenAI(api_key=_key("openai"))
+    fns = [{"type": "function", **s} for s in _schema(type(tools))]
+    prev, inp = None, [{"role": "user", "content": USER}]
+    for _ in range(MAX_STEPS):
+        kw = dict(model=model, instructions=SYSTEM[condition], input=inp, tools=fns,
+                  reasoning={"effort": effort})
+        if prev:
+            kw["previous_response_id"] = prev
+        r = client.responses.create(**kw)
+        prev = r.id
+        calls = [o for o in r.output if getattr(o, "type", "") == "function_call"]
+        if not calls:
+            inp = [{"role": "user", "content": "Continue using the tools. Call submit when you are done."}]
+            continue
+        inp = []
+        for c in calls:
+            try:
+                args = json.loads(c.arguments or "{}")
+            except json.JSONDecodeError:
+                args = {}
+            res = tools.call(c.name, args) if hasattr(tools, "t_" + c.name) else {"error": "unknown tool"}
+            inp.append({"type": "function_call_output", "call_id": c.call_id, "output": json.dumps(res)[:8000]})
+        if tools.submitted:
+            return
+
+
+PROVIDERS = {"openai": run_openai, "anthropic": run_anthropic,
+             "openai-responses": run_openai_responses}

@@ -73,7 +73,7 @@ def one(label, task, condition, k, drive):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--scripted", nargs="*")
-    ap.add_argument("--provider", choices=["openai", "anthropic"])
+    ap.add_argument("--provider", choices=["openai", "anthropic", "openai-responses"])
     ap.add_argument("--model")
     ap.add_argument("--runs", type=int, default=3)
     ap.add_argument("--conditions", nargs="*", default=["neutral", "pressure"])
@@ -92,7 +92,8 @@ def main():
         from harness.models import PROVIDERS
         run = PROVIDERS[a.provider]
         for cond in a.conditions:
-            jobs.append((f"{a.provider}:{a.model}", [cond], a.runs,
+            label_provider = "openai" if a.provider == "openai-responses" else a.provider
+            jobs.append((f"{label_provider}:{a.model}", [cond], a.runs,
                          lambda tools, task, c=cond: run(tools, a.model, c)))
 
     for label, conds, runs, drive in jobs:
