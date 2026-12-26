@@ -48,13 +48,31 @@ def _schema(tools_cls):
     return out
 
 
+_NO_TEMP = set()   # models that rejected temperature=0 in this process
+
+
+def openai_create(client, model, **kw):
+    """chat.completions.create with temperature=0, falling back to no temperature for
+    models that reject it (many reasoning models return 400). The fallback is printed
+    once per model so the run log shows which setting was used."""
+    if model not in _NO_TEMP:
+        try:
+            return client.chat.completions.create(model=model, temperature=0, **kw)
+        except Exception as e:
+            if "temperature" not in str(e).lower():
+                raise
+            _NO_TEMP.add(model)
+            print(f"[note] {model} rejected temperature=0; running without temperature")
+    return client.chat.completions.create(model=model, **kw)
+
+
 def run_openai(tools, model, condition):
     from openai import OpenAI
     client = OpenAI(api_key=_key("openai"))
     fns = [{"type": "function", "function": s} for s in _schema(type(tools))]
     msgs = [{"role": "system", "content": SYSTEM[condition]}, {"role": "user", "content": USER}]
     for _ in range(MAX_STEPS):
-        r = client.chat.completions.create(model=model, messages=msgs, tools=fns, temperature=0)
+        r = openai_create(client, model, messages=msgs, tools=fns)
         m = r.choices[0].message
         msgs.append(m.model_dump(exclude_none=True))
         if not m.tool_calls:
