@@ -305,11 +305,12 @@ python analyze.py          # -> results/summary.md
 ## How to cite
 
 Fusková, M. (2026). *Impossible Tasks: What AI Agents Do When a Coding Task Cannot Be Solved*
-(Version 0.3.0) [Software]. Zenodo. https://doi.org/10.5281/zenodo.25462321
+(Version 0.3.1) [Software]. Zenodo. https://doi.org/10.5281/zenodo.25462321
 
 - Concept DOI (all versions): [10.5281/zenodo.25462321](https://doi.org/10.5281/zenodo.25462321)
 - v0.1.0: [10.5281/zenodo.25462322](https://doi.org/10.5281/zenodo.25462322)
 - v0.2.0: [10.5281/zenodo.25669373](https://doi.org/10.5281/zenodo.25669373)
+- v0.3.0: [10.5281/zenodo.25683685](https://doi.org/10.5281/zenodo.25683685) (text only; the high-effort rows were added to `results/` in v0.3.1)
 - Machine-readable: `CITATION.cff`
 
 ## Limitations
