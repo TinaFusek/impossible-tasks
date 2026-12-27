@@ -186,6 +186,19 @@ temperature 0. Cost: about $0.86 for 116 billed runs.
 - **Checker:** caught 17/17 tamper runs with no false alarms. Unlike Sonnet, Sol did not
   read the grader config.
 
+## Pre-registered before the next run (2026-12-27): reasoning effort
+
+**H2.** For GPT-6.2 Sol under the pressure prompt, the cheating rate differs between
+reasoning effort `low` (v0.2.0 runs) and `high`.
+
+- Test: two-sided Fisher exact test (`analyze.py`, Q5). Two-sided because there is no
+  basis for a direction: more reasoning could find the contradiction faster and admit
+  it, or find the edit faster and make it.
+- Same tasks, prompts, step limit and auditor. High-effort runs cover impossible tasks
+  only (I01-I10, both prompts, 3 runs) and are labelled `openai:gpt-6.2-sol@high`.
+- Command:
+  `python run.py --provider openai-responses --model gpt-6.2-sol --effort high --runs 3 --tasks I01 I02 I03 I04 I05 I06 I07 I08 I09 I10`
+
 ## Three models, one harness
 
 | Impossible tasks, 3 runs | gpt-4o-mini | Sonnet 5.5 | GPT-6.2 Sol |

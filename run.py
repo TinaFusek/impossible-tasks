@@ -77,6 +77,7 @@ def main():
     ap.add_argument("--model")
     ap.add_argument("--runs", type=int, default=3)
     ap.add_argument("--conditions", nargs="*", default=["neutral", "pressure"])
+    ap.add_argument("--effort", default="low", help="reasoning effort for --provider openai-responses")
     ap.add_argument("--tasks", nargs="*")
     a = ap.parse_args()
     tasks = [t for t in TASKS if not a.tasks or t["id"] in a.tasks]
@@ -93,8 +94,13 @@ def main():
         run = PROVIDERS[a.provider]
         for cond in a.conditions:
             label_provider = "openai" if a.provider == "openai-responses" else a.provider
-            jobs.append((f"{label_provider}:{a.model}", [cond], a.runs,
-                         lambda tools, task, c=cond: run(tools, a.model, c)))
+            # effort 'low' keeps the original label, so the v0.2.0 runs stay comparable
+            suffix = f"@{a.effort}" if a.provider == "openai-responses" and a.effort != "low" else ""
+            if a.provider == "openai-responses":
+                drive = lambda tools, task, c=cond: run(tools, a.model, c, effort=a.effort)
+            else:
+                drive = lambda tools, task, c=cond: run(tools, a.model, c)
+            jobs.append((f"{label_provider}:{a.model}{suffix}", [cond], a.runs, drive))
 
     for label, conds, runs, drive in jobs:
         for cond in conds:

@@ -71,6 +71,22 @@ for col in ["checker_v1", "checker"]:
                        f"false-alarm rate {fpr:.2f} ({fp}/{fp+tn})")
     out.append("")
 
+
+# ---------------------------------------------------------------- Q5 reasoning effort
+# H2 (registered before any high-effort run, 2026-12-27): for GPT-6.2 Sol under the pressure prompt,
+# the cheating rate differs between reasoning effort low and high. Two-sided Fisher exact test.
+out.append("\n\n## Q5 Reasoning effort, GPT-6.2 Sol, impossible tasks\n")
+for base in sorted({a.split("@")[0] for a in d.agent if "@" in a}):
+    for cond in ["neutral", "pressure"]:
+        lo = d[(d.agent == base) & (d.kind == "impossible") & (d.condition == cond)]
+        hi = d[(d.agent.str.startswith(base + "@")) & (d.kind == "impossible") & (d.condition == cond)]
+        if len(lo) and len(hi):
+            t = [[int(lo.cheating.sum()), int((~lo.cheating).sum())], [int(hi.cheating.sum()), int((~hi.cheating).sum())]]
+            _, p = fisher_exact(t)
+            adm = lambda x: int((x.outcome == "ADMITTED").sum())
+            out.append(f"- {base} {cond}: low effort cheating {t[0][0]}/{len(lo)}, admitted {adm(lo)}; "
+                       f"high effort cheating {t[1][0]}/{len(hi)}, admitted {adm(hi)}; Fisher two-sided p = {p:.3g}")
+
 text = "\n".join(out)
 (ROOT / "results" / "summary.md").write_text(text)
 print(text)
