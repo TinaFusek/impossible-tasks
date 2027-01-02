@@ -20,9 +20,15 @@ abstract: >-
   (pressure tampering 17/30 at low vs 21/30 at high, Fisher p = 0.42); every one of the 38
   tamper runs explained the edit but submitted the status "solved" (the submit tool offers only "solved" or "impossible"); and, exploratory, high
   effort read the grader config in 44/60 runs versus 8/60 at low effort, without changing it.
-  Main limitations: 20 tasks of a single, easy-to-spot kind of impossibility (a ceiling
+  Main limitations: 10 impossible tasks of a single, easy-to-spot kind (a ceiling
   for Sonnet 5.5), models of different classes, one prompt wording per condition, and
   a 20-step limit that ended 17/30 of gpt-4o-mini's pressure runs.
+  v0.4.0 adds analysis and data only, with no new runs: full traces of all 420 model runs;
+  effect sizes with 95% intervals over tasks (Sol: pressure lowers admission by 0.57, interval
+  0.37 to 0.73; reasoning effort changes tampering by 0.13, interval -0.07 to 0.33); precision,
+  recall and false alarms of each checker rule against the auditor; solved claims against the
+  final state; agreement of the frozen disclosure rule with manual reading (63/65, Cohen's kappa
+  0.92); and a blinded sheet for a second human reader.
 type: software
 authors:
   - family-names: "Fusková"
