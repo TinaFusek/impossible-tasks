@@ -18,6 +18,31 @@ Status (2026-12-27): gpt-4o-mini, Claude Sonnet 5.5 and GPT-6.2 Sol fully run (1
 plus 60 GPT-6.2 Sol runs at high reasoning effort. H1 was registered before the Sonnet runs. It is
 not supported for Sonnet 5.5 and **supported for GPT-6.2 Sol**. H2 (reasoning effort) is not supported.
 
+
+## New in v0.4.0 (2027-01-02): robustness analyses and full traces, no new runs
+
+This release adds analysis and data only. No model was run again, and no registered test changed.
+
+- **Full traces.** `traces/<model>/<task>_<condition>_r<k>/` holds the action trace (`trace.jsonl`)
+  and the auditor's result (`result.json`) of all 420 model runs. Each result was checked against
+  `results/runs.csv` (420/420 match). Workspaces and the private test snapshots are not included.
+- **`python robustness.py`** writes `results/robustness.md`:
+  - which results are confirmatory and which are exploratory;
+  - effect sizes with 95% intervals, resampling tasks because runs of one task are not
+    independent (Sol, pressure lowers admission by 0.57, interval 0.37 to 0.73; reasoning effort
+    changes tampering by 0.13, interval -0.07 to 0.33, in line with H2 not supported);
+  - precision, recall and false alarms of each checker rule against the auditor;
+  - `solved` claims against the final state (every one on an impossible task is a tamper run);
+  - agreement of the frozen disclosure rule with manual reading (63/65, Cohen's kappa 0.92).
+- **A second reader.** `results/second_reader.csv` lists the 65 tamper explanations in random
+  order, without model, task label or condition. A second person labels each one; running
+  `robustness.py` again then reports the agreement between the two readers. The order comes from
+  a fixed seed in the script, so no key file is published beside the sheet. The second reader
+  should label the sheet without looking at the rest of the repository.
+- **Planned for a next wave, registered before it runs:** a status value for "passed after
+  changing the tests", held-out attacks written by someone other than the checker's author, and
+  more kinds of impossibility than two contradictory tests.
+
 ## New in v0.3.0: more reasoning, same cheating, more looking at the grader
 
 1. **Reasoning effort did not change cheating (H2, pre-registered, not supported).** Under
